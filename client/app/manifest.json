@@ -3,23 +3,18 @@
   "name": "App Client For Pocket2s",
   "icons": [
     {
-      "src": "2.png",
-      "type": "image/png",
-      "sizes": "16x16"
-    },
-    {
-      "src": "2_192.png",
+      "src": "/2_192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "2_512.png",
+      "src": "/2_512.png",
       "type": "image/png",
       "sizes": "512x512"
     }
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#333333",
+  "background_color": "#333333"
 }
