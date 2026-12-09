@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#000000">
+	<meta name="description" content="Pocket2s landing page">
+	<title>Pocket2s</title>
+	<link rel="icon" href="2.png">
+	<link rel="apple-touch-icon" href="2_192.png">
+	<link rel="manifest" href="manifest.json">
+	<link rel="stylesheet" href="style.css">
+	<script src="config.js" defer></script>
+	<script src="main.js" defer></script>
+</head>
+<body>
+	<noscript>You need to enable JavaScript to run this app.</noscript>
+	<main>
+		<img src="logo.png" class="logo" alt="Pocket2s">
+		<h2>Start a room. Join a room. Play. Too easy!</h2>
+		<div class="divider"></div>
+
+		<h3>Just enter your player name and the name of the room you want to join and click "Join"</h3>
+		<form id="join-form" class="input-block">
+			<div class="input-group inline">
+				<label for="player-name">Player Name</label>
+				<input id="player-name" name="player" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
+			</div>
+			<div class="input-group inline">
+				<label for="room-name">Room Name</label>
+				<input id="room-name" name="room" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
+			</div>
+			<button>Join</button>
+		</form>
+		<div class="divider"></div>
+
+		<h3>Or, start a new room...</h3>
+		<form id="create-form" class="input-block smaller">
+			<div class="input-group">
+				<label for="create-room-name">Room Name</label>
+				<input id="create-room-name" name="room" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
+			</div>
+			<div class="input-group half-width">
+				<label for="buy-in">Buy In</label>
+				<input id="buy-in" name="buyIn" type="number" required min="0.01" step="0.01" value="20.00">
+			</div>
+			<div class="input-group half-width">
+				<label for="big-blind">Big Blind</label>
+				<input id="big-blind" name="bigBlind" type="number" required min="0.01" step="0.01" value="0.20">
+			</div>
+			<br>
+			<div class="input-group half-width">
+				<label for="small-blind">Small Blind</label>
+				<input id="small-blind" name="smallBlind" type="number" required min="0.01" step="0.01" value="0.10">
+			</div>
+			<div class="input-group half-width">
+				<label for="ante">Ante</label>
+				<input id="ante" name="ante" type="number" required min="0" step="0.01" value="0.00">
+			</div>
+			<br>
+			<div class="input-group">
+				<label for="create-room-player-name">Your Player Name</label>
+				<input id="create-room-player-name" name="player" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
+			</div>
+			<p id="create-error" role="alert"></p>
+			<button>Create Room</button>
+		</form>
+		<div class="divider"></div>
+	</main>
+</body>
+</html>

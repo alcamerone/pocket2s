@@ -7,5 +7,5 @@ infrastructure/lambda/ws/*
 *.tfplan
 *tfstate*
 */node_modules
-client/build
+client/out
 landing/build

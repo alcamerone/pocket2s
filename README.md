@@ -13,8 +13,8 @@ This refactor was done "by hand": all production Go and Terraform code was writt
 | Path              | What it is                                                                 |
 |-------------------|----------------------------------------------------------------------------|
 | `server/`         | Go backend: room/game logic, HTTP + WebSocket handlers, and a test CLI client |
-| `landing/`        | React app: the landing page where players create or join a room            |
-| `client/`         | React app: the game table UI                                               |
+| `landing_new/`    | Static page: the landing page where players create or join a room            |
+| `client/`         | Next.js app: the game table UI                                               |
 | `infrastructure/` | Terraform for the AWS deployment (API Gateway, Lambda, DynamoDB, IAM, budget alert) |
 
 ### Server layout (`server/`)
@@ -55,11 +55,10 @@ go test ./...
 
 ### Deploy
 
-The deployed server is two AWS Lambda functions (HTTP and WebSocket handlers, `provided.al2023` / `arm64`) backed by DynamoDB. Terraform zips a binary named `bootstrap` from `infrastructure/lambda/http/` and `infrastructure/lambda/ws/` (both git-ignored), so build them first. From the `scripts/` directory (the script uses relative paths):
+The deployed server is two AWS Lambda functions (HTTP and WebSocket handlers, `provided.al2023` / `arm64`) backed by DynamoDB. Terraform zips a binary named `bootstrap` from `infrastructure/lambda/http/` and `infrastructure/lambda/ws/` (both git-ignored), so build them first. From the repo root (the script also works from any other directory):
 
 ```sh
-mkdir -p ../infrastructure/lambda/http ../infrastructure/lambda/ws
-./build_lambda_binaries.sh
+./scripts/build_lambda_binaries.sh
 ```
 
 Then apply the infrastructure (see [Infrastructure](#infrastructure)). Terraform uploads the zips to S3 and updates the functions. Re-run the build script and `terraform apply` after any server change.
@@ -94,48 +93,45 @@ The CLI client is a terminal player for testing the server without the web UI. I
 
 Other players' actions, joins and disconnects are printed as they happen. A player who disconnects sits out until they return. To try a full game alone, open two or more terminals.
 
-## Landing page (`landing/`)
+## Landing page (`landing_new/`)
+
+Plain HTML, CSS and JavaScript, with no dependencies or build step for local use.
 
 ```sh
-cd landing
-npm install
-npm start      # dev server
-npm test       # tests (watch mode; CI=true npm test for a single run)
-npm run build  # production build in landing/build
+cd landing_new
+python3 -m http.server 3000   # any static file server works
+node --test                   # tests
 ```
 
-Configuration (environment variables, read at build time):
+Local URLs are set in `config.js`. To deploy, run the script below and publish `landing_new/build` to any static host:
 
-| Variable            | Default                  | Purpose                           |
-|---------------------|--------------------------|-----------------------------------|
-| `REACT_APP_API_URL` | `http://localhost:2222`  | Backend HTTP API                  |
-| `REACT_APP_APP_URL` | `http://localhost:3001`  | Where the game client is served   |
-
-To deploy, set those variables, run `npm run build` and publish `landing/build` to any static host.
+```sh
+APP_URL=https://<game client host> API_URL=https://<your API hostname> ./scripts/build_landing.sh
+```
 
 ## Game client (`client/`)
 
 ```sh
 cd client
 npm install
-PORT=3001 npm start   # 3001 matches the landing page's default REACT_APP_APP_URL
-npm test              # CI=true npm test for a single run
-npm run build         # production build in client/build
+PORT=3001 npm run dev # 3001 matches the landing page's default appUrl
+npm run lint
+npm run build         # production build in client/out
 ```
 
 Configuration:
 
 | Variable              | Default                | Purpose                 |
 |-----------------------|------------------------|-------------------------|
-| `REACT_APP_HOST_URL`  | `ws://localhost:2222`  | Backend WebSocket URL   |
+| `NEXT_PUBLIC_HOST_URL` | `ws://localhost:2222`  | Backend WebSocket URL   |
 
-To deploy, set the variable (for production, the `wss://` URL of your WebSocket API), run `npm run build` and publish `client/build` to any static host.
+To deploy, set the variable (for production, the `wss://` URL of your WebSocket API), run `npm run build` and publish `client/out` to a static host that serves `index.html` for `/{tableId}/{playerId}` paths.
 
 ### Running everything locally
 
 1. `ENVIRONMENT=local go run ./server/exec/server`
-2. `cd client && PORT=3001 npm start`
-3. `cd landing && npm start` (it will pick the next free port if 3000 is taken)
+2. `cd client && PORT=3001 npm run dev`
+3. `cd landing_new && python3 -m http.server 3000`
 
 ## Infrastructure
 
@@ -173,13 +169,13 @@ terraform apply pocket2s.tfplan
 
 The ACM certificates validate by DNS. If the first apply stalls on a certificate, add the validation CNAME records ACM shows for each one to your zone and re-apply.
 
-Finally, build the frontends (see above) with `REACT_APP_API_URL` set to `https://<your API hostname>`, `REACT_APP_HOST_URL` set to `wss://<your WebSocket hostname>`, and `REACT_APP_APP_URL` set to where you host the game client.
+Finally, build the game client (see above) with `NEXT_PUBLIC_HOST_URL` set to `wss://<your WebSocket hostname>`. For the landing page, see [Landing page](#landing-page-landing_new).
 
 ## TODO
 
 | Item | Done |
 |------|------|
-| Rewrite landing page to lighter VanillaJS page | ☐ | 
+| Rewrite landing page to lighter VanillaJS page | ☑ | 
 | Update front end to use React hooks | ☐ |
 | Refresh front end visuals | ☐ |
 | Add AI players | ☐ |

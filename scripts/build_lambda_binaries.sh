@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-mkdir -p ../infrastructure/lambda/http && mkdir -p ../infrastructure/lambda/ws
+set -euo pipefail
 
+cd "$(dirname "$0")/.."
 echo "Building HTTP executable..."
-cd ../server/exec/functions/http
-GOOS=linux GOARCH=arm64 go build -o bootstrap main.go
-mv bootstrap ../../../../infrastructure/lambda/http
+GOOS=linux GOARCH=arm64 go build -o "infrastructure/lambda/http/bootstrap" "./server/exec/functions/http/main.go"
 
 echo "Building WS executable..."
-cd ../ws
-GOOS=linux GOARCH=arm64 go build -o bootstrap main.go
-mv bootstrap ../../../../infrastructure/lambda/ws
+GOOS=linux GOARCH=arm64 go build -o "infrastructure/lambda/ws/bootstrap" "./server/exec/functions/ws/main.go"
