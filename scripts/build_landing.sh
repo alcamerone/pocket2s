@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the landing page into landing_new/build with production URLs injected.
+# Builds the landing page into landing/build with production URLs injected.
 # Usage: APP_URL=https://... API_URL=https://... ./build_landing.sh
 set -euo pipefail
 
@@ -13,10 +13,11 @@ for url in "$APP_URL" "$API_URL"; do
 	fi
 done
 
-cd "$(dirname "$0")/../landing_new"
+cd "$(dirname "$0")/../landing"
 rm -rf build
 mkdir build
-cp index.html style.css main.js manifest.json robots.txt ./*.png build/
+cp index.html style.css main.js manifest.json robots.txt ./*.png ./*.jpg build/
+cp -R fonts build/
 
 cat > build/config.js <<CONFIG
 const config = {
@@ -25,4 +26,4 @@ const config = {
 };
 CONFIG
 
-echo "Done: output available in landing_new/build."
+echo "Done: output available in landing/build."

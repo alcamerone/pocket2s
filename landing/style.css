@@ -1,124 +1,340 @@
+/* Latin subsets from Google Fonts, SIL Open Font License (see fonts/OFL-*.txt) */
+@font-face {
+	font-family: "Cormorant Infant";
+	font-weight: 700;
+	font-display: swap;
+	src: url("fonts/cormorant-infant-700.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Proza Libre";
+	font-weight: 400;
+	font-display: swap;
+	src: url("fonts/proza-libre-400.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Proza Libre";
+	font-weight: 600;
+	font-display: swap;
+	src: url("fonts/proza-libre-600.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Source Code Pro";
+	font-weight: 600;
+	font-display: swap;
+	src: url("fonts/source-code-pro-600.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Tokens from DESIGN.md */
 :root {
-	/* Content column: as wide as the logo, but never narrower than a usable form or wider than the screen */
-	--w: min(92vw, max(71vmin, 420px));
-	--form-w: min(var(--w), 690px);
+	--primary: #ffb77a;
+	--primary-container: #d9822b;
+	--on-primary-container: #2e1500;
+	--surface: #1a120d;
+	--surface-low: #231a15;
+	--on-surface: #f1dfd6;
+	--on-surface-variant: #dac2b1;
+	--outline: #a28d7e;
+	--outline-variant: #544437;
+	--error: #ffb4ab;
+	--serif: "Cormorant Infant", Georgia, serif;
+	--mono: "Source Code Pro", ui-monospace, monospace;
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
 }
 
 body {
 	margin: 0;
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-		"Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+	background: var(--surface);
+	color: var(--on-surface);
+	font: 15px/22px "Proza Libre", system-ui, sans-serif;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
 
-main {
-	background-color: #006e9b;
-	text-align: center;
-	box-sizing: border-box;
-	min-height: 100vh;
-	padding-top: 5vh;
+h1, h2, p, figure {
+	margin: 0;
 }
 
-.logo {
-	width: var(--w);
-	height: auto;
-	pointer-events: none;
+h1, h2, .brand {
+	font-family: var(--serif);
+	font-weight: 700;
 }
 
-h2, h3 {
-	padding: 0 15px;
+.wrap {
+	max-width: 1152px;
+	margin: 0 auto;
+	padding-inline: 24px;
 }
 
-h3 {
-	font-weight: normal;
+header {
+	background: var(--surface-low);
+	border-bottom: 1px solid var(--outline-variant);
+
+	.wrap {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 70px;
+	}
 }
 
-.divider {
-	border: solid 1px #888888;
-	width: var(--form-w);
-	box-sizing: border-box;
-	margin: 20px auto;
-}
-
-.input-block {
+.brand {
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	box-sizing: border-box;
-	background-color: silver;
-	border: solid 1px #888888;
-	width: var(--form-w);
-	margin: auto;
-	padding: 5px 10px;
-	border-radius: 10px;
-
-	button {
-		width: 50%;
-		height: 40px;
-		margin: 10px auto;
-		border-radius: 10px;
-		color: #7f003a;
-		background-color: #dddddd;
-		font-weight: bold;
-		font-family: "Snell Roundhand";
-		font-size: 20px;
-	}
+	align-items: center;
+	gap: 8px;
+	font-size: 24px;
 }
 
-.input-group {
-	flex: 1 1 40%;
-	min-width: 0; /* lets the number fields share a row on narrow screens */
-	text-align: left;
-	margin: 10px 15px;
+.tag {
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.4px;
+	color: var(--on-surface-variant);
+}
 
-	label {
+main.wrap {
+	display: grid;
+	grid-template-columns: minmax(0, 44fr) minmax(0, 63fr);
+	align-items: start;
+	gap: 32px;
+	padding-block: 48px;
+}
+
+h1 {
+	font-size: 56px;
+	line-height: 62px;
+	letter-spacing: -0.5px;
+}
+
+.tagline {
+	margin: 8px 0 24px;
+	color: var(--primary);
+}
+
+.panel {
+	background: var(--surface-low);
+	border: 1px solid var(--outline-variant);
+	border-radius: 16px;
+	box-shadow: 0 10px 20px -8px #0006;
+}
+
+figure {
+	overflow: hidden;
+
+	img {
 		display: block;
-		font-size: 12px;
-		margin-bottom: 3px;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 12 / 7;
+		object-fit: cover;
+		border-bottom: 1px solid var(--outline-variant);
 	}
 
-	input {
-		box-sizing: border-box;
-		border: solid 1px #888888;
-		width: 100%;
-		border-radius: 4px;
-		font-size: 20px;
-		padding: 10px;
+	figcaption {
+		padding: 6px 16px;
+		font-size: 13px;
+		color: var(--on-surface-variant);
 	}
 }
 
-.smaller .input-group {
-	input {
-		font-size: 16px;
+.forms {
+	display: grid;
+	gap: 24px;
+
+	section {
+		padding: 24px;
 	}
 
-	/* the lone fields get a row to themselves; the number fields pair up */
-	&:not(.half-width) {
-		flex-basis: 100%;
+	h2 {
+		font-size: 24px;
+		line-height: 30px;
+	}
+
+	h2 ~ p {
+		margin-top: 4px;
+		font-size: 13px;
+		line-height: 18px;
+		color: var(--on-surface-variant);
+	}
+}
+
+form {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+	margin-top: 16px;
+}
+
+.full, form button, #create-error {
+	grid-column: 1 / -1;
+}
+
+.field {
+	min-width: 0;
+}
+
+label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	letter-spacing: 0.4px;
+	color: var(--on-surface-variant);
+}
+
+input {
+	width: 100%;
+	min-width: 0;
+	height: 40px;
+	padding: 0 16px;
+	background: transparent;
+	border: 1px solid var(--outline-variant);
+	border-radius: 8px;
+	color: inherit;
+	font: inherit;
+	font-size: 16px; /* anything smaller makes iOS zoom on focus */
+
+	&::placeholder {
+		color: var(--outline);
+	}
+}
+
+.money {
+	position: relative;
+
+	&::before {
+		content: "$";
+		position: absolute;
+		left: 12px;
+		top: 9px;
+		color: var(--outline);
+		font: 13px/22px var(--mono);
+	}
+
+	input {
+		padding-left: 32px;
+		font-family: var(--mono);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+input:focus-visible, button:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+
+button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	justify-self: end;
+	gap: 8px;
+	min-width: 92px;
+	height: 40px;
+	margin-top: 4px;
+	padding: 0 32px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--primary-container);
+	color: var(--on-primary-container);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 120ms ease-out;
+
+	&:hover {
+		background: var(--primary);
+	}
+
+	svg {
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
 	}
 }
 
 #create-error {
-	flex-basis: 100%;
-	margin: 0;
+	color: var(--error);
+
+	&:empty {
+		display: none;
+	}
 }
 
-@media (max-width: 700px) {
-	h2 {
-		font-size: 1.1rem;
+.narrow {
+	display: none;
+}
+
+@media (max-width: 800px) {
+	.wide {
+		display: none;
 	}
 
-	h3 {
-		font-size: 0.9rem;
+	.narrow {
+		display: inline;
 	}
 
-	.input-group {
-		margin: 10px 8px;
+	.wrap {
+		padding-inline: 16px;
 	}
 
-	.input-block button {
-		width: calc(100% - 30px);
-		height: 44px;
+	header .wrap {
+		height: 53px;
+	}
+
+	main.wrap {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+		padding-block: 24px;
+	}
+
+	h1 {
+		font-size: 32px;
+		line-height: 38px;
+	}
+
+	.tagline {
+		margin-top: 0;
+		margin-bottom: 16px;
+	}
+
+	figure img {
+		aspect-ratio: 11 / 5;
+		object-position: 50% 60%;
+	}
+
+	figure figcaption {
+		text-align: center;
+	}
+
+	.forms section {
+		padding: 16px;
+	}
+
+	form {
+		gap: 12px;
+	}
+
+	#join-form .field {
+		grid-column: 1 / -1;
+	}
+
+	button {
+		justify-self: stretch;
 	}
 }

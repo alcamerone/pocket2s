@@ -7,11 +7,11 @@ const vm = require("node:vm");
 test("create room sends cents (including a zero ante) and reports failures", async () => {
 	const handlers = {};
 	const error = {};
-	let body, reply;
+	let body, reply, opened;
 	vm.runInNewContext(fs.readFileSync(`${__dirname}/main.js`, "utf8"), {
 		config: { appUrl: "app", apiUrl: "api" },
 		console: { log() {} },
-		window: { open: () => ({}) },
+		window: { location: { assign: (url) => opened = url } },
 		document: {
 			getElementById: (id) => id === "create-error" ? error : { addEventListener: (_, fn) => handlers[id] = fn }
 		},
@@ -25,6 +25,7 @@ test("create room sends cents (including a zero ante) and reports failures", asy
 	await submit();
 	assert.deepStrictEqual(JSON.parse(body), { BuyIn: 2000, BigBlind: 29, SmallBlind: 10, Ante: 0 });
 	assert.strictEqual(error.textContent, "");
+	assert.strictEqual(opened, "app/r/p");
 
 	reply = () => ({ ok: false, status: 409 });
 	await submit();

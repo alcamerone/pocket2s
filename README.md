@@ -13,7 +13,7 @@ This refactor was done "by hand": all production Go and Terraform code was writt
 | Path              | What it is                                                                 |
 |-------------------|----------------------------------------------------------------------------|
 | `server/`         | Go backend: room/game logic, HTTP + WebSocket handlers, and a test CLI client |
-| `landing_new/`    | Static page: the landing page where players create or join a room            |
+| `landing/`    | Static page: the landing page where players create or join a room            |
 | `client/`         | Next.js app: the game table UI                                               |
 | `infrastructure/` | Terraform for the AWS deployment (API Gateway, Lambda, DynamoDB, IAM, budget alert) |
 
@@ -93,17 +93,17 @@ The CLI client is a terminal player for testing the server without the web UI. I
 
 Other players' actions, joins and disconnects are printed as they happen. A player who disconnects sits out until they return. To try a full game alone, open two or more terminals.
 
-## Landing page (`landing_new/`)
+## Landing page (`landing/`)
 
 Plain HTML, CSS and JavaScript, with no dependencies or build step for local use.
 
 ```sh
-cd landing_new
+cd landing
 python3 -m http.server 3000   # any static file server works
 node --test                   # tests
 ```
 
-Local URLs are set in `config.js`. To deploy, run the script below and publish `landing_new/build` to any static host:
+Local URLs are set in `config.js`. To deploy, run the script below and publish `landing/build` to any static host:
 
 ```sh
 APP_URL=https://<game client host> API_URL=https://<your API hostname> ./scripts/build_landing.sh
@@ -131,7 +131,7 @@ To deploy, set the variable (for production, the `wss://` URL of your WebSocket 
 
 1. `ENVIRONMENT=local go run ./server/exec/server`
 2. `cd client && PORT=3001 npm run dev`
-3. `cd landing_new && python3 -m http.server 3000`
+3. `cd landing && python3 -m http.server 3000`
 
 ## Infrastructure
 
@@ -169,7 +169,7 @@ terraform apply pocket2s.tfplan
 
 The ACM certificates validate by DNS. If the first apply stalls on a certificate, add the validation CNAME records ACM shows for each one to your zone and re-apply.
 
-Finally, build the game client (see above) with `NEXT_PUBLIC_HOST_URL` set to `wss://<your WebSocket hostname>`. For the landing page, see [Landing page](#landing-page-landing_new).
+Finally, build the game client (see above) with `NEXT_PUBLIC_HOST_URL` set to `wss://<your WebSocket hostname>`. For the landing page, see [Landing page](#landing-page-landing).
 
 ## TODO
 

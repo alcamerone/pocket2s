@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#000000">
+	<meta name="theme-color" content="#231a15">
 	<meta name="description" content="Pocket2s landing page">
 	<title>Pocket2s</title>
 	<link rel="icon" href="2.png">
@@ -15,57 +15,85 @@
 </head>
 <body>
 	<noscript>You need to enable JavaScript to run this app.</noscript>
-	<main>
-		<img src="logo.png" class="logo" alt="Pocket2s">
-		<h2>Start a room. Join a room. Play. Too easy!</h2>
-		<div class="divider"></div>
+	<header>
+		<div class="wrap">
+			<div class="brand"><img class="logo" src="2_192.png" width="36" height="36" alt="">Pocket2s</div>
+			<span class="tag">No sign-up<span class="wide"> required</span></span>
+		</div>
+	</header>
+	<main class="wrap">
+		<section>
+			<h1>Pocket2s</h1>
+			<p class="tagline">Start a room. Join a room. Play. Too easy!</p>
+			<figure class="panel">
+				<img src="hero.jpg" width="512" height="382" alt="A player holding a pair of twos at a pub poker table, beside a pint of beer">
+				<figcaption>No sign-up. No time limits. No credit card. Just play!</figcaption>
+			</figure>
+		</section>
 
-		<h3>Just enter your player name and the name of the room you want to join and click "Join"</h3>
-		<form id="join-form" class="input-block">
-			<div class="input-group inline">
-				<label for="player-name">Player Name</label>
-				<input id="player-name" name="player" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
-			</div>
-			<div class="input-group inline">
-				<label for="room-name">Room Name</label>
-				<input id="room-name" name="room" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
-			</div>
-			<button>Join</button>
-		</form>
-		<div class="divider"></div>
+		<div class="forms">
+			<section class="panel">
+				<h2>Join a room (max. 8 players)</h2>
+				<p class="wide">Just enter your player name and the name of the room you want to join and click "Join".</p>
+				<p class="narrow">Enter your player name and the room name to join.</p>
+				<form id="join-form">
+					<div class="field">
+						<label for="player-name">Player Name</label>
+						<input id="player-name" name="player" placeholder="e.g. cardshark-courtney" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only" autocapitalize="none" autocomplete="off" spellcheck="false">
+					</div>
+					<div class="field">
+						<label for="room-name">Room Name</label>
+						<input id="room-name" name="room" placeholder="e.g. run-with-ya-money" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only" autocapitalize="none" autocomplete="off" spellcheck="false">
+					</div>
+					<button>Join</button>
+				</form>
+			</section>
 
-		<h3>Or, start a new room...</h3>
-		<form id="create-form" class="input-block smaller">
-			<div class="input-group">
-				<label for="create-room-name">Room Name</label>
-				<input id="create-room-name" name="room" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
-			</div>
-			<div class="input-group half-width">
-				<label for="buy-in">Buy In</label>
-				<input id="buy-in" name="buyIn" type="number" required min="0.01" step="0.01" value="20.00">
-			</div>
-			<div class="input-group half-width">
-				<label for="big-blind">Big Blind</label>
-				<input id="big-blind" name="bigBlind" type="number" required min="0.01" step="0.01" value="0.20">
-			</div>
-			<br>
-			<div class="input-group half-width">
-				<label for="small-blind">Small Blind</label>
-				<input id="small-blind" name="smallBlind" type="number" required min="0.01" step="0.01" value="0.10">
-			</div>
-			<div class="input-group half-width">
-				<label for="ante">Ante</label>
-				<input id="ante" name="ante" type="number" required min="0" step="0.01" value="0.00">
-			</div>
-			<br>
-			<div class="input-group">
-				<label for="create-room-player-name">Your Player Name</label>
-				<input id="create-room-player-name" name="player" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only">
-			</div>
-			<p id="create-error" role="alert"></p>
-			<button>Create Room</button>
-		</form>
-		<div class="divider"></div>
+			<section class="panel">
+				<h2>Or, start a new room<span class="narrow">...</span></h2>
+				<p class="wide">Set your starting stack and blinds, then share the room name with your friends.</p>
+				<p class="narrow">Set your stack and blinds, then share the room name.</p>
+				<form id="create-form">
+					<div class="field full">
+						<label for="create-room-name">Room Name</label>
+						<input id="create-room-name" name="room" placeholder="e.g. pocket-2s-never-lose" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only" autocapitalize="none" autocomplete="off" spellcheck="false">
+					</div>
+					<div class="field">
+						<label for="buy-in">Buy In</label>
+						<div class="money">
+							<input id="buy-in" name="buyIn" type="number" required min="0.01" step="0.01" value="20.00">
+						</div>
+					</div>
+					<div class="field">
+						<label for="big-blind">Big Blind</label>
+						<div class="money">
+							<input id="big-blind" name="bigBlind" type="number" required min="0.01" step="0.01" value="0.20">
+						</div>
+					</div>
+					<div class="field">
+						<label for="small-blind">Small Blind</label>
+						<div class="money">
+							<input id="small-blind" name="smallBlind" type="number" required min="0.01" step="0.01" value="0.10">
+						</div>
+					</div>
+					<div class="field">
+						<label for="ante">Ante</label>
+						<div class="money">
+							<input id="ante" name="ante" type="number" required min="0" step="0.01" value="0.00">
+						</div>
+					</div>
+					<div class="field full">
+						<label for="create-room-player-name">Your Player Name</label>
+						<input id="create-room-player-name" name="player" placeholder="e.g. stoneface-kate" required pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _ only" autocapitalize="none" autocomplete="off" spellcheck="false">
+					</div>
+					<p id="create-error" role="alert"></p>
+					<button>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg>
+						Create Room
+					</button>
+				</form>
+			</section>
+		</div>
 	</main>
 </body>
 </html>
