@@ -111,6 +111,9 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 			</div>
 		);
 	}
+	// bet starts at 0, before the big blind is known
+	const betAmount = Math.max(bet, table.Options.Stakes.BigBlind);
+
 	return (
 		<div
 			className="h-20 w-240 bg-[#444444] m-auto flex items-center max-sm:h-auto max-sm:w-full max-sm:flex-wrap max-sm:gap-y-2 max-sm:py-2"
@@ -165,10 +168,6 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 						!myTurn || table.Owed > player.Chips
 					}
 					onClick={() => {
-						let thisBet = bet;
-						if (thisBet < table.Options.Stakes.BigBlind) {
-							thisBet = table.Options.Stakes.BigBlind;
-						}
 						sendAction(
 							{
 								Type: MSG_TYPE_PLAYER_ACTION,
@@ -179,7 +178,7 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 										table.Owed !== 0
 											? ACTION_RAISE
 											: ACTION_BET,
-									Chips: thisBet
+									Chips: betAmount
 								}
 							},
 							conn
@@ -193,7 +192,7 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 					<input
 						type="range"
 						className="min-w-0 flex-1"
-						value={bet}
+						value={betAmount}
 						max={player.Chips}
 						min={table.Options.Stakes.BigBlind}
 						step={table.Options.Stakes.BigBlind}
@@ -202,14 +201,12 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 							setBet(newBet);
 						}}
 					/>
-					<input type="text" className="box-border w-16 text-center" value={intToDollars(bet)} disabled />
+					<input type="text" className="box-border w-16 text-center" value={intToDollars(betAmount)} disabled />
 				</div>
 			</div>
 			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3">
 				<button
-					disabled={
-						!myTurn || table.Owed > player.Chips
-					}
+					disabled={!myTurn}
 					className="h-10 w-2/3 max-sm:h-11 max-sm:w-[90%]"
 					onClick={() =>
 						sendAction(
@@ -217,7 +214,8 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 								Type: MSG_TYPE_PLAYER_ACTION,
 								PlayerId: player.ID,
 								RoomId: tableId,
-								Action: { Type: ACTION_ALLIN }
+								// the server rejects ALLIN when owed exceeds the stack; a short CALL goes all in
+								Action: { Type: table.Owed > player.Chips ? ACTION_CALL : ACTION_ALLIN }
 							},
 							conn
 						)
