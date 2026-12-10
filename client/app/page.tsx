@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import GameTable from "./GameTable";
+import Stage from "./Stage";
 
 const subscribe = () => () => {};
 
@@ -13,9 +14,9 @@ export default function Page() {
   }
   const [, tableId, playerId] = pathname.split("/");
   return (
-    <div className="h-screen text-center w-screen">
+    <div className="h-dvh text-center w-screen">
       {tableId && playerId
-        ? <GameTable tableId={tableId} playerId={playerId} />
+        ? <Stage><GameTable tableId={tableId} playerId={playerId} /></Stage>
         : "No table selected."}
     </div>
   );

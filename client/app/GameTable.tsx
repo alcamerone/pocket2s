@@ -5,6 +5,7 @@ import Player from "./Player";
 import ControlBar from "./ControlBar";
 import config from "./config";
 import Deck from "./ui/Deck";
+import { useCompact } from "./Stage";
 import type { PlayerState, TableState } from "./types";
 
 const MSG_TYPE_HELLO = 1;
@@ -24,7 +25,10 @@ const intToDollars = (i: number) => {
 	return `$${dollars.toFixed(2)}`;
 };
 
+const SEAT_BOX = "bg-[purple] border-2 border-solid border-black";
+
 const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string }) => {
+	const compact = useCompact();
 	const [error, setError] = useState<string | null>(null);
 	const [conn, setConn] = useState<WebSocket | null>(null);
 	const [connected, setConnected] = useState(false);
@@ -120,7 +124,7 @@ const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string })
 	if (error) {
 		return (
 			<div
-				className="h-120 w-240 m-auto text-center"
+				className="h-120 w-240 m-auto text-center max-sm:h-auto max-sm:w-full max-sm:py-10"
 			>
 				Sorry, there was an error: {error} Retrying...
 			</div>
@@ -129,7 +133,7 @@ const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string })
 	if (!connected || !conn) {
 		return (
 			<div
-				className="h-120 w-240 m-auto text-center"
+				className="h-120 w-240 m-auto text-center max-sm:h-auto max-sm:w-full max-sm:py-10"
 			>
 				Please wait, connecting to Pocket2s server...
 			</div>
@@ -139,7 +143,7 @@ const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string })
 		return (
 			<Fragment>
 				<div
-					className="h-120 w-240 m-auto text-center"
+					className="h-120 w-240 m-auto text-center max-sm:h-auto max-sm:w-full max-sm:py-10"
 				>
 					Waiting for other players...
 				</div>
@@ -155,42 +159,68 @@ const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string })
 			</Fragment>
 		);
 	}
+	if (compact) {
+		// Portrait: opponents on top, the board in the middle, you and the controls at the bottom
+		const heroSeat = table.Seats.findIndex((seat) => seat.ID === player?.ID);
+		const opponents = table.Seats.flatMap((_, i) => (i === heroSeat ? [] : [i]));
+		return (
+			<div className="flex min-h-dvh flex-col">
+				<div className="grid grid-cols-2 gap-1 p-1">
+					{opponents.map((i) => (
+						<div key={i} className={SEAT_BOX}>
+							<Player table={table} seat={i} player={player} mode="opponent" />
+						</div>
+					))}
+				</div>
+				<div className="flex flex-1 items-center">
+					<div className="w-full bg-[darkgreen] py-3">
+						<div className="deck-container relative mx-auto h-14 w-73">
+							<Deck board={table.Cards ? table.Cards : []} boardXoffset={55} boardYoffset={0} size={50} />
+						</div>
+						<div>{result ? result : "POT: " + intToDollars(table.Pot)}</div>
+					</div>
+				</div>
+				{heroSeat >= 0 && (
+					<div className={`${SEAT_BOX} m-1`}>
+						<Player table={table} seat={heroSeat} player={player} mode="hero" />
+					</div>
+				)}
+				<ControlBar
+					key={connectionCount}
+					connected={connected}
+					tableId={tableId}
+					table={table}
+					playerId={playerId}
+					player={player}
+					conn={conn}
+				/>
+			</div>
+		);
+	}
+	// Only seats with a player get a box; the others are left empty
+	const seat = (i: number) => (
+		<td
+			className={
+				table.Seats[i]
+					? "w-60 h-40 " + SEAT_BOX
+					: "w-60 h-40"
+			}
+		>
+			<Player table={table} seat={i} player={player} />
+		</td>
+	);
 	return (
 		<Fragment>
 			<table className="h-120 w-240 m-auto">
 				<tbody>
 					<tr>
 						<td className="w-60 h-40" />
-						<td
-							className="w-60 h-40 bg-[purple] border-2 border-solid border-black"
-						>
-							<Player
-								table={table}
-								seat={0}
-								player={player}
-							/>
-						</td>
-						<td
-							className="w-60 h-40 bg-[purple] border-2 border-solid border-black"
-						>
-							<Player
-								table={table}
-								seat={1}
-								player={player}
-							/>
-						</td>
+						{seat(0)}
+						{seat(1)}
 						<td className="w-60 h-40" />
 					</tr>
 					<tr>
-						<td
-							className="w-60 h-40 bg-[purple] border-2 border-solid border-black"
-						>
-							<Player
-								table={table}
-								seat={2}
-								player={player}
-							/>
-						</td>
+						{seat(2)}
 						<td
 							colSpan={2}
 							className="w-120 h-40 text-center bg-[darkgreen]"
@@ -215,36 +245,12 @@ const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string })
 									: "POT: " + intToDollars(table.Pot)}
 							</div>
 						</td>
-						<td
-							className="w-60 h-40 bg-[purple] border-2 border-solid border-black"
-						>
-							<Player
-								table={table}
-								seat={3}
-								player={player}
-							/>
-						</td>
+						{seat(3)}
 					</tr>
 					<tr>
 						<td className="w-60 h-40" />
-						<td
-							className="w-60 h-40 bg-[purple] border-2 border-solid border-black"
-						>
-							<Player
-								table={table}
-								seat={4}
-								player={player}
-							/>
-						</td>
-						<td
-							className="w-60 h-40 bg-[purple] border-2 border-solid border-black"
-						>
-							<Player
-								table={table}
-								seat={5}
-								player={player}
-							/>
-						</td>
+						{seat(4)}
+						{seat(5)}
 						<td className="w-60 h-40" />
 					</tr>
 				</tbody>

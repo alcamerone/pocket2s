@@ -15,9 +15,11 @@ interface Props {
 	table: TableState;
 	player: PlayerState | null;
 	seat: number;
+	// "table" is the desktop seat; "hero" and "opponent" are the compact (portrait) rows
+	mode?: "table" | "hero" | "opponent";
 }
 
-const Player = ({ table, player, seat }: Props) => {
+const Player = ({ table, player, seat, mode = "table" }: Props) => {
 	if (!player || !table || !table.Seats || table.Seats.length < seat + 1) {
 		return null;
 	}
@@ -28,6 +30,34 @@ const Player = ({ table, player, seat }: Props) => {
 		? table.Seats[seat].Cards
 		: ["Xx", "Xx"];
 	const roundOver = table.Status === TABLE_STATUS_DONE;
+
+	if (mode !== "table") {
+		const small = mode === "opponent";
+		const seatState = table.Seats[seat];
+		return (
+			<div className={`flex items-center justify-center gap-2 p-1 text-left ${small ? "text-xs" : "text-sm"}`}>
+				<div className="whitespace-nowrap">
+					{cards &&
+						cards.map((card, i) => (
+							<div
+								key={`${player.ID}-card-${i}`}
+								className={`inline-block ${small ? "h-10 w-7.5" : "h-15 w-11.25"}`}
+							>
+								<Card card={card} faceDown={!isHero && !roundOver} rotationY={0} />
+							</div>
+						))}
+				</div>
+				<div className="min-w-0">
+					<div className="truncate font-bold">
+						{table.Seats[table.ActiveIdx].ID === seatState.ID && "* "}
+						{seatState.ID}
+					</div>
+					<div>STACK: {intToDollars(seatState.Chips)}</div>
+					<div>IN POT: {intToDollars(seatState.ChipsInPot)}</div>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="h-full w-full relative">
