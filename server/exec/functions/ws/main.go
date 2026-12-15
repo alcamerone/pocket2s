@@ -360,6 +360,7 @@ func handleMessage(
 	res := r.GetResultStr()
 	if res != "" {
 		resp.Result = res
+		resp.WinningCards = r.GetWinningCards()
 	}
 	errConns = broadcast(ctx, r, resp)
 	if errConns != nil {
@@ -485,6 +486,7 @@ func handleConnectionErrors(
 			res := r.GetResultStr()
 			if res != "" {
 				resp.Result = res
+				resp.WinningCards = r.GetWinningCards()
 			}
 			bErrConns = append(bErrConns, broadcast(ctx, r, resp)...)
 		}

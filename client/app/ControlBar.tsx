@@ -17,6 +17,10 @@ const ACTION_BET = 3;
 const ACTION_RAISE = 4;
 const ACTION_ALLIN = 5;
 
+const BAR = "bg-surface-container-low border-t border-outline-variant";
+const BTN = "rounded-md font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40";
+const FILLED = "bg-primary-container text-on-primary-container";
+
 const intToDollars = (i: number) => {
 	const dollars = i / 100;
 	return `$${dollars.toFixed(2)}`;
@@ -63,10 +67,10 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 			table.Status === TABLE_STATUS_DONE)) {
 		return (
 			<div
-				className="h-20 w-240 bg-[#444444] m-auto flex items-center justify-center max-sm:h-16 max-sm:w-full"
+				className={`${BAR} flex items-center justify-center p-3`}
 			>
 				<button
-					className="h-10 w-48"
+					className={`${BTN} ${FILLED} h-10 w-48 max-sm:h-11 max-sm:w-full`}
 					onClick={() => {
 						sendAction({
 							Type: MSG_TYPE_BUY_IN,
@@ -84,10 +88,10 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 	if (!ready) {
 		return (
 			<div
-				className="h-20 w-240 bg-[#444444] m-auto flex items-center justify-center max-sm:h-16 max-sm:w-full"
+				className={`${BAR} flex items-center justify-center p-3`}
 			>
 				<button
-					className="h-10 w-40"
+					className={`${BTN} ${FILLED} h-10 w-40 max-sm:h-11 max-sm:w-full`}
 					onClick={() => {
 						sendAction({
 							Type: MSG_TYPE_READY,
@@ -105,7 +109,7 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 	if (!table || table.Status === TABLE_STATUS_DONE) {
 		return (
 			<div
-				className="h-20 w-240 bg-[#444444] m-auto flex items-center justify-center max-sm:h-16 max-sm:w-full"
+				className={`${BAR} flex items-center justify-center p-3`}
 			>
 				Waiting for other players...
 			</div>
@@ -116,11 +120,11 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 
 	return (
 		<div
-			className="h-20 w-240 bg-[#444444] m-auto flex items-center max-sm:h-auto max-sm:w-full max-sm:flex-wrap max-sm:gap-y-2 max-sm:py-2"
+			className={`${BAR} flex items-center p-3 max-sm:flex-wrap max-sm:gap-y-2 max-sm:p-2`}
 		>
-			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3">
+			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3 max-sm:px-1">
 				<button
-					className="h-10 w-2/3 max-sm:h-11 max-sm:w-[90%]"
+					className={`${BTN} bg-error-container text-on-error-container h-10 w-2/3 max-sm:h-11 max-sm:w-full`}
 					disabled={!myTurn}
 					onClick={() =>
 						sendAction(
@@ -137,9 +141,9 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 					FOLD
 				</button>
 			</div>
-			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3">
+			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3 max-sm:px-1">
 				<button
-					className="h-10 w-2/3 max-sm:h-11 max-sm:w-[90%]"
+					className={`${BTN} bg-surface-container-high border border-outline-variant h-10 w-2/3 max-sm:h-11 max-sm:w-full`}
 					disabled={!myTurn}
 					onClick={() =>
 						sendAction(
@@ -161,9 +165,9 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 					{table.Owed !== 0 ? "CALL" : "CHECK"}
 				</button>
 			</div>
-			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:order-last max-sm:flex-none max-sm:basis-full max-sm:box-border max-sm:flex-row max-sm:gap-3 max-sm:px-3">
+			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:order-first max-sm:flex-none max-sm:basis-full max-sm:box-border max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:px-2">
 				<button
-					className="h-10 w-2/3 max-sm:h-11 max-sm:w-28"
+					className={`${BTN} ${FILLED} h-10 w-2/3 max-sm:order-3 max-sm:h-11 max-sm:w-20`}
 					disabled={
 						!myTurn || table.Owed > player.Chips
 					}
@@ -188,10 +192,10 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 				>
 					{table.Owed !== 0 ? "RAISE" : "BET"}
 				</button>
-				<div className="flex w-2/3 items-center gap-1 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1">
+				<div className="flex w-2/3 items-center gap-1 max-sm:contents">
 					<input
 						type="range"
-						className="min-w-0 flex-1"
+						className="min-w-0 flex-1 accent-primary rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-sm:order-1 max-sm:h-11"
 						value={betAmount}
 						max={player.Chips}
 						min={table.Options.Stakes.BigBlind}
@@ -201,13 +205,13 @@ const ControlBar = ({ tableId, playerId, table, player, connected, conn }: Props
 							setBet(newBet);
 						}}
 					/>
-					<input type="text" className="box-border w-16 text-center" value={intToDollars(betAmount)} disabled />
+					<input type="text" className="box-border w-16 text-right font-mono max-sm:order-2 max-sm:w-20" value={intToDollars(betAmount)} disabled />
 				</div>
 			</div>
-			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3">
+			<div className="flex-1 flex flex-col items-center justify-center gap-1 max-sm:flex-none max-sm:basis-1/3 max-sm:px-1">
 				<button
 					disabled={!myTurn}
-					className="h-10 w-2/3 max-sm:h-11 max-sm:w-[90%]"
+					className={`${BTN} text-primary border border-primary h-10 w-2/3 max-sm:h-11 max-sm:w-full`}
 					onClick={() =>
 						sendAction(
 							{

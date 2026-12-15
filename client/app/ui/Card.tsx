@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useCompact } from "../Stage";
 import CT from "../../public/cards/10C.svg";
 import DT from "../../public/cards/10D.svg";
 import HT from "../../public/cards/10H.svg";
@@ -111,6 +112,13 @@ const cardImgMap: Record<string, { src: string }> = {
   Xx: back
 };
 
+// the compact faces are served from public/ under the same file names as the full ones
+const SUIT_LETTERS: Record<string, string> = { "♣": "C", "♦": "D", "♥": "H", "♠": "S" };
+const compactSrc = (card: string) => {
+  const suit = SUIT_LETTERS[card.slice(-1)];
+  return suit && `/cards/minimal/${card.slice(0, -1).replace("T", "10")}${suit}.svg`;
+};
+
 // front/back stack on top of each other; the back is pre-rotated so it shows after a flip
 const FACE = "absolute top-0 left-0 h-full w-full backface-hidden";
 const BACK = `${FACE} rotate-y-180`;
@@ -119,12 +127,17 @@ interface Props {
   card: string;
   faceDown: boolean;
   rotationY: number;
+  highlight?: boolean;
 }
 
-const Card = ({ card, faceDown, rotationY }: Props) => {
+const Card = ({ card, faceDown, rotationY, highlight = false }: Props) => {
+  const compact = useCompact();
+  const face = (compact && compactSrc(card)) || cardImgMap[card]?.src;
   return (
     <div
-      className="h-full w-full transform-3d will-change-transform transition-transform duration-200 ease-in-out"
+      className={`h-full w-full transform-3d will-change-transform transition-transform duration-200 ease-in-out motion-reduce:transition-none ${
+        highlight ? `ring-primary ${compact ? "ring-2 rounded-[12%/9%]" : "ring-4 rounded-[4%/3%]"}` : ""
+      }`}
       style={{ transform: `rotateY(${rotationY}deg)` }}>
       <img
         className={faceDown === true ? FACE : BACK}
@@ -133,7 +146,7 @@ const Card = ({ card, faceDown, rotationY }: Props) => {
       />
       <img
         className={faceDown === true ? BACK : FACE}
-        src={cardImgMap[card]?.src}
+        src={face}
         alt={card}
       />
     </div>

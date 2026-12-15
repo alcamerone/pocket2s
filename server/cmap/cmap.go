@@ -47,7 +47,7 @@ func (c *ConcurrentMap[K, V]) Len() int {
 func (c *ConcurrentMap[K, V]) All() iter.Seq2[K, V] {
 	// Only hold the lock long enough to create a snapshot; prevents deadlocking.
 	// Clone op should be fine from a time perspective given the low, hard cap on map size
-	// (6 players).
+	// (8 players).
 	c.mu.RLock()
 	snapshot := maps.Clone(c.m)
 	c.mu.RUnlock()

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { makeTable, seat } from "./fixtures";
-import GameTable from "./GameTable";
+import Game from "./Game";
 
 jest.mock("./ui/Deck", () => ({
 	__esModule: true,
@@ -29,7 +29,7 @@ const hello = (TableState: object | null = null) =>
 const tick = (ms: number) => act(() => void jest.advanceTimersByTime(ms));
 
 const mount = () => {
-	const view = render(<GameTable tableId="t1" playerId="hero" />);
+	const view = render(<Game tableId="t1" playerId="hero" />);
 	act(() => socket().onopen!());
 	return view;
 };
@@ -106,14 +106,15 @@ describe("GameTable messages", () => {
 		mount();
 		hello(table);
 		screen.getByText("Waiting for other players...");
-		expect(screen.queryByRole("table")).toBeNull();
+		expect(screen.queryByTestId("seat-0")).toBeNull();
 	});
 
 	it("renders a game in progress from hello", () => {
 		mount();
 		hello(makeTable());
-		screen.getByRole("table");
-		screen.getByText("POT: $2.50");
+		screen.getByTestId("seat-0");
+		screen.getByText("POT");
+		screen.getByText("$2.50");
 		screen.getByText("villain");
 		expect(screen.getByTestId("board").textContent).toBe("");
 	});
@@ -144,6 +145,17 @@ describe("GameTable messages", () => {
 	});
 });
 
+describe("GameTable desktop layout", () => {
+	it("seats eight players clockwise from top left", () => {
+		mount();
+		hello(makeTable({ Seats: Array.from({ length: 8 }, (_, i) => seat(`p${i}`)) }));
+		// reading order: top row, left and right of the felt, bottom row
+		expect(screen.getAllByText(/^p\d$/).map((e) => e.textContent)).toEqual(
+			["p0", "p1", "p2", "p7", "p3", "p6", "p5", "p4"],
+		);
+	});
+});
+
 describe("GameTable compact layout", () => {
 	it.each([
 		["a seated hero below the opponents", seat("hero"), ["villain", "hero"]],
@@ -153,10 +165,20 @@ describe("GameTable compact layout", () => {
 		mount();
 		hello();
 		receive({ Type: 5, TableState: makeTable(), PlayerState });
-		expect(screen.queryByRole("table")).toBeNull();
+		expect(screen.queryByTestId("seat-0")).toBeNull();
 		expect(screen.getAllByText(/hero|villain/).map((e) => e.textContent?.replace("* ", ""))).toEqual(order);
-		screen.getByText("POT: $2.50");
+		screen.getByText("POT");
+		screen.getByText("$2.50");
 		expect(screen.getByTestId("board").textContent).toBe("");
+	});
+
+	it("lists opponents clockwise from the player after the hero", () => {
+		compact = true;
+		mount();
+		hello();
+		const Seats = [seat("p0"), seat("p1"), seat("hero"), seat("p3")];
+		receive({ Type: 5, TableState: makeTable({ Seats }), PlayerState: seat("hero") });
+		expect(screen.getAllByText(/^p\d$/).map((e) => e.textContent)).toEqual(["p3", "p0", "p1"]);
 	});
 
 	it("shows the board and result", () => {
@@ -166,5 +188,24 @@ describe("GameTable compact layout", () => {
 		receive({ Type: 5, TableState: makeTable({ Cards: ["A♠"] }), PlayerState: seat("hero"), Result: "hero wins" });
 		screen.getByText("hero wins");
 		expect(screen.getByTestId("board").textContent).toBe("A♠");
+	});
+});
+
+describe("GameTable shell", () => {
+	it("shows the room id in the header and keeps the control bar out of the main area", () => {
+		mount();
+		hello();
+		expect(screen.getByRole("banner").textContent).toContain("t1");
+		const main = screen.getByRole("main");
+		expect(main.contains(screen.getByText("Waiting for other players..."))).toBe(true);
+		expect(main.contains(screen.getByRole("button", { name: "READY" }))).toBe(false);
+	});
+
+	it("scrolls the compact main area, not the page", () => {
+		compact = true;
+		mount();
+		hello();
+		receive({ Type: 5, TableState: makeTable(), PlayerState: seat("hero") });
+		expect(screen.getByRole("main").className).toContain("overflow-y-auto");
 	});
 });

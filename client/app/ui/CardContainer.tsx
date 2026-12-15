@@ -11,9 +11,9 @@ interface CardValue {
 
 type MapXYZ = (index: number) => { x: number; y: number; z: number };
 
-const dealBoard = (value: string, board: string[], size: number, boardX: number, boardY: number): MapXYZ => {
+const dealBoard = (value: string, board: string[], step: number, boardX: number, boardY: number): MapXYZ => {
   return () => ({
-    x: boardX + size * board.indexOf(value),
+    x: boardX + step * board.indexOf(value),
     y: boardY,
     z: 0
   });
@@ -24,14 +24,17 @@ interface Props {
   board: string[];
   index: number;
   size: number;
+  step?: number;
+  hideStack?: boolean;
   boardXoffset: number;
   boardYoffset: number;
   flipOnHover: boolean;
   mapXYZ: MapXYZ;
   faceDown: boolean;
+  winningCards?: string[];
 }
 
-const CardContainer = ({ card, board, index, size, boardXoffset, boardYoffset, flipOnHover, mapXYZ, faceDown }: Props) => {
+const CardContainer = ({ card, board, index, size, step = size, hideStack = false, boardXoffset, boardYoffset, flipOnHover, mapXYZ, faceDown, winningCards = [] }: Props) => {
   const [rotationY, setRotationY] = useState(0);
   const cardValue = card.rank + card.suit;
   const boardIndex = board.indexOf(cardValue);
@@ -55,9 +58,11 @@ const CardContainer = ({ card, board, index, size, boardXoffset, boardYoffset, f
   const width = size * 0.75;
   const height = size;
   if (board.includes(cardValue) === true) {
-    mapXYZ = dealBoard(cardValue, board, size, boardXoffset, boardYoffset);
+    mapXYZ = dealBoard(cardValue, board, step, boardXoffset, boardYoffset);
   }
   const { x, y } = mapXYZ(index); // coords to interpolate to
+
+  if (hideStack && !boardCard) return null;
 
   return (
     <div
@@ -79,6 +84,7 @@ const CardContainer = ({ card, board, index, size, boardXoffset, boardYoffset, f
           card={cardValue.toUpperCase()}
           faceDown={faceDown}
           rotationY={rotationY}
+          highlight={boardCard && winningCards.includes(cardValue)}
         />
       </motion.div>
     </div>

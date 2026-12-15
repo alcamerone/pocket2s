@@ -412,6 +412,33 @@ func TestPlayerIsContestingAndObfuscation(t *testing.T) {
 	}
 }
 
+func TestObfuscationHidesFoldedWinnerCards(t *testing.T) {
+	cards := hand.Cards()
+	a := table.Player{ID: "a", Chips: 100, Cards: cards[0:2]}
+	b := table.Player{ID: "b", Chips: 90, Cards: cards[2:4], Folded: true}
+	s := table.State{
+		Seats:  []table.Player{a, b},
+		Status: table.Done,
+		Result: table.Result{
+			Winners:     []table.Player{a},
+			Contestants: []table.Player{a},
+			TableCards:  cards[4:9],
+		},
+	}
+	r := &Room{Id: "r", PlayerMap: map[string]*Player{"a": {Id: "a"}, "b": {Id: "b"}}, GameTable: table.NewFromState(nil, s)}
+
+	obf := r.GetObfuscatedTableState()
+	if len(obf.Result.Winners[0].Cards) != 0 || len(obf.Result.Contestants[0].Cards) != 0 {
+		t.Fatalf("folded-to-one winner cards leaked: %+v", obf.Result)
+	}
+	if got := r.GetResultStr(); got != "a wins." {
+		t.Fatalf("GetResultStr = %q", got)
+	}
+	if real := r.GameTable.State().Result; len(real.Winners[0].Cards) != 2 || len(real.Contestants[0].Cards) != 2 {
+		t.Fatalf("real table result was modified: %+v", real)
+	}
+}
+
 func TestObfuscationDuringPlay(t *testing.T) {
 	cards := hand.Cards()
 	ps := []table.Player{
@@ -469,6 +496,92 @@ func TestGetResultStr(t *testing.T) {
 	}
 	if s := mk(split).GetResultStr(); len(s) == 0 || !strings.Contains(s, "split the pot") {
 		t.Fatalf("split string = %q", s)
+	}
+}
+
+func TestMadeHandCards(t *testing.T) {
+	parse := func(s ...string) []hand.Card {
+		out := make([]hand.Card, len(s))
+		for i, c := range s {
+			if err := out[i].UnmarshalText([]byte(c)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		name  string
+		cards []string
+		want  int
+	}{
+		{"high card", []string{"A♠", "K♦", "9♣", "7♥", "3♦", "2♣", "4♠"}, 1},
+		{"pair", []string{"A♠", "A♦", "9♣", "7♥", "3♦", "2♣", "4♠"}, 2},
+		{"two pair", []string{"A♠", "A♦", "9♣", "9♥", "3♦", "2♣", "4♠"}, 4},
+		{"three of a kind", []string{"A♠", "A♦", "A♣", "7♥", "3♦", "2♣", "4♠"}, 3},
+		{"straight", []string{"5♠", "6♦", "7♣", "8♥", "9♦", "2♣", "K♠"}, 5},
+		{"flush", []string{"A♠", "J♠", "9♠", "7♠", "3♠", "2♣", "4♦"}, 5},
+		{"full house", []string{"A♠", "A♦", "A♣", "7♥", "7♦", "2♣", "4♠"}, 5},
+		{"four of a kind", []string{"A♠", "A♦", "A♣", "A♥", "3♦", "2♣", "4♠"}, 4},
+	} {
+		if got := madeHandCards(hand.New(parse(tc.cards...))); len(got) != tc.want {
+			t.Errorf("%s: want %d cards, got %v", tc.name, tc.want, got)
+		}
+	}
+}
+
+func TestGetWinningCards(t *testing.T) {
+	cards := hand.Cards()
+	tableCards := cards[0:5]
+	winner := table.Player{ID: "a", Cards: cards[5:7]}
+	loser := table.Player{ID: "b", Cards: cards[7:9]}
+
+	mk := func(res table.Result, status table.Status) *Room {
+		return &Room{GameTable: table.NewFromState(nil, table.State{Result: res, Status: status})}
+	}
+
+	// Single winner at showdown -> only the cards that make the hand
+	got := mk(table.Result{
+		Winners:     []table.Player{winner},
+		Contestants: []table.Player{winner, loser},
+		TableCards:  tableCards,
+	}, table.Done).GetWinningCards()
+	if want := madeHandCards(hand.New(append(append([]hand.Card{}, winner.Cards...), tableCards...))); len(got) != len(want) {
+		t.Fatalf("single winner: want %d cards, got %d", len(want), len(got))
+	}
+
+	// Fold win -> no highlight
+	if got := mk(table.Result{
+		Winners:     []table.Player{winner},
+		Contestants: []table.Player{winner},
+		TableCards:  []hand.Card{},
+	}, table.Done).GetWinningCards(); got != nil {
+		t.Fatalf("fold win: want nil, got %v", got)
+	}
+
+	// Split pot -> union with no duplicates
+	split := mk(table.Result{
+		Winners:     []table.Player{winner, loser},
+		Contestants: []table.Player{winner, loser},
+		TableCards:  tableCards,
+	}, table.Done).GetWinningCards()
+	if len(split) == 0 {
+		t.Fatal("split pot: want some cards")
+	}
+	seen := make(map[hand.Card]bool)
+	for _, c := range split {
+		if seen[c] {
+			t.Fatalf("split pot: duplicate card %v in %v", c, split)
+		}
+		seen[c] = true
+	}
+
+	// Hand not finished -> no highlight
+	if got := mk(table.Result{
+		Winners:     []table.Player{winner},
+		Contestants: []table.Player{winner, loser},
+		TableCards:  tableCards,
+	}, table.Dealing).GetWinningCards(); got != nil {
+		t.Fatalf("unfinished hand: want nil, got %v", got)
 	}
 }
 

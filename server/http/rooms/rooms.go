@@ -163,7 +163,7 @@ func (ctx *Context) handleConnect(rw http.ResponseWriter, req *http.Request) {
 			return
 		}
 	}
-	tableFull := len(r.PlayerMap) > messaging.MAX_PLAYERS
+	tableFull := !playerExists && len(r.PlayerMap) >= messaging.MAX_PLAYERS
 	if tableFull {
 		log.Println("error: the table already has the maximum number of players")
 		rw.WriteHeader(http.StatusLocked)
@@ -349,6 +349,7 @@ func listenForPlayerMessages(
 		res := r.GetResultStr()
 		if res != "" {
 			resp.Result = res
+			resp.WinningCards = r.GetWinningCards()
 		}
 		errConns = broadcast(context.Background(), m, r, resp)
 		if errConns != nil {

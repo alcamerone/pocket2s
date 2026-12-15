@@ -13,10 +13,11 @@ const subscribeCompact = (notify: () => void) => {
 export const useCompact = () =>
 	useSyncExternalStore(subscribeCompact, () => window.matchMedia(COMPACT).matches, () => false);
 
-// The desktop layout is a fixed size: the table (506px with borders and spacing) plus the 80px control bar.
+// The desktop table is a fixed size. It is scaled to fit; the header and control bar take CHROME px of height.
 // shortcut: hard-coded, update if the table or bar dimensions change.
-const WIDTH = 960;
-const HEIGHT = 586;
+const WIDTH = 1200;
+const HEIGHT = 540;
+const CHROME = 120;
 
 const subscribeSize = (notify: () => void) => {
 	window.addEventListener("resize", notify);
@@ -24,7 +25,7 @@ const subscribeSize = (notify: () => void) => {
 };
 const getSize = () => `${window.innerWidth} ${window.innerHeight}`;
 
-// Shrinks the desktop layout to fit smaller screens (e.g. a phone held sideways).
+// Shrinks the desktop table to fit smaller screens (e.g. a phone held sideways).
 // The compact layout is fluid and needs no scaling.
 const Stage = ({ children }: { children: ReactNode }) => {
 	const compact = useCompact();
@@ -32,7 +33,7 @@ const Stage = ({ children }: { children: ReactNode }) => {
 	if (compact) {
 		return children;
 	}
-	const scale = Math.min(1, w / WIDTH, h / HEIGHT);
+	const scale = Math.min(1, w / WIDTH, Math.max(1, h - CHROME) / HEIGHT);
 
 	return (
 		<div className="m-auto" style={{ width: WIDTH * scale, height: HEIGHT * scale }}>

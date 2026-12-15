@@ -184,7 +184,25 @@ func (r *Room) GetObfuscatedTableState() table.State {
 		}
 	}
 	tableState.Seats = seats
+	if len(tableState.Result.Contestants) == 1 {
+		// Won on a fold: the winner's hole cards must stay hidden. Copy the
+		// slices so the shared table result is not modified.
+		tableState.Result = table.Result{
+			Winners:     withoutCards(tableState.Result.Winners),
+			Contestants: withoutCards(tableState.Result.Contestants),
+			TableCards:  tableState.Result.TableCards,
+		}
+	}
 	return tableState
+}
+
+func withoutCards(players []table.Player) []table.Player {
+	out := make([]table.Player, len(players))
+	for i, p := range players {
+		p.Cards = nil
+		out[i] = p
+	}
+	return out
 }
 
 func (r *Room) PlayerIsContesting(playerId string) bool {
@@ -229,6 +247,52 @@ func (r *Room) GetResultStr() string {
 	}
 	resultStr += "respectively."
 	return resultStr
+}
+
+// madeHandCards returns only the cards that make up the hand's ranking, leaving out
+// kickers: a pair is two cards, two pair four, and so on. hand.Cards() lists the
+// most-paired cards first, so the made hand is a prefix of it.
+func madeHandCards(h *hand.Hand) []hand.Card {
+	cards := h.Cards()
+	n := len(cards)
+	switch h.Ranking() {
+	case hand.HighCard:
+		n = 1
+	case hand.Pair:
+		n = 2
+	case hand.TwoPair, hand.FourOfAKind:
+		n = 4
+	case hand.ThreeOfAKind:
+		n = 3
+	}
+	return cards[:n]
+}
+
+// GetWinningCards returns the cards that made each winner's hand (kickers excluded), de-duplicated.
+// It returns nil unless the hand went to showdown (no highlight on a fold win).
+func (r *Room) GetWinningCards() []hand.Card {
+	if r.GameTable == nil {
+		return nil
+	}
+	st := r.GameTable.State()
+	if st.Status != table.Done || len(st.Result.Contestants) <= 1 {
+		return nil
+	}
+	var out []hand.Card
+	seen := make(map[hand.Card]bool)
+	for _, winner := range st.Result.Winners {
+		// Fresh slice: appending onto winner.Cards could write into the table's backing array.
+		cards := make([]hand.Card, 0, len(winner.Cards)+len(st.Result.TableCards))
+		cards = append(cards, winner.Cards...)
+		cards = append(cards, st.Result.TableCards...)
+		for _, c := range madeHandCards(hand.New(cards)) {
+			if !seen[c] {
+				seen[c] = true
+				out = append(out, c)
+			}
+		}
+	}
+	return out
 }
 
 func (r *Room) GetPlayerByConnectionId(connId string) *Player {

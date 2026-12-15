@@ -1,270 +1,141 @@
 "use client";
 
-import React, { Fragment, useState, useEffect } from "react";
+import React, { type ReactNode } from "react";
 import Player from "./Player";
+import OpenSeat from "./OpenSeat";
 import ControlBar from "./ControlBar";
-import config from "./config";
+import RoomHeader from "./RoomHeader";
 import Deck from "./ui/Deck";
-import { useCompact } from "./Stage";
-import type { PlayerState, TableState } from "./types";
+import Stage, { useCompact } from "./Stage";
+import PotPill from "./PotPill";
+import type useGameSocket from "./useGameSocket";
 
-const MSG_TYPE_HELLO = 1;
-const MSG_TYPE_TABLE_STATE = 5;
-const MSG_TYPE_PLAYER_ACTION = 6;
-const MSG_TYPE_ILLEGAL_ACTION = 7;
-const MSG_TYPE_PLAYER_CONNECTED = 8;
-const MSG_TYPE_PLAYER_DISCONNECTED = 9;
-const MSG_TYPE_PING = 10;
+type Props = { tableId: string; playerId: string } & ReturnType<typeof useGameSocket>;
 
-const RECONNECT_DELAY_MS = 2000;
-// API Gateway closes connections that have been idle for 10 minutes
-const PING_INTERVAL_MS = 4 * 60 * 1000;
-
-const intToDollars = (i: number) => {
-	const dollars = i / 100;
-	return `$${dollars.toFixed(2)}`;
-};
-
-const SEAT_BOX = "bg-[purple] border-2 border-solid border-black";
-
-const GameTable = ({ tableId, playerId }: { tableId: string; playerId: string }) => {
+const GameTable = ({ tableId, playerId, error, conn, connected, connectionCount, table, player, result, winningCards }: Props) => {
 	const compact = useCompact();
-	const [error, setError] = useState<string | null>(null);
-	const [conn, setConn] = useState<WebSocket | null>(null);
-	const [connected, setConnected] = useState(false);
-	const [connectionCount, setConnectionCount] = useState(0);
-	const [table, setTable] = useState<TableState | null>(null);
-	const [player, setPlayer] = useState<PlayerState | null>(null);
-	const [result, setResult] = useState<string | undefined>(undefined);
+	const shell = (content: ReactNode, dock: ReactNode = null) => (
+		<div className="flex h-dvh flex-col">
+			<RoomHeader roomId={tableId} />
+			<main className={compact ? "min-h-0 flex-1 overflow-y-auto" : "flex min-h-0 flex-1 items-center justify-center"}>
+				{content}
+			</main>
+			{dock}
+		</div>
+	);
 
-	const processMessage = (msg: MessageEvent<string>) => {
-		let data;
-		try {
-			data = JSON.parse(msg.data);
-		} catch (e) {
-			console.log(`Error parsing message ${msg.data}: ${e}`);
-			return;
-		}
-		console.log("Received message:", data);
-		switch (data.Type) {
-			case MSG_TYPE_HELLO: {
-				const gameInProgress =
-					data.TableState && data.TableState.Seats && data.TableState.Seats.length > 0;
-				setConnected(true);
-				setConnectionCount((count) => count + 1);
-				if (gameInProgress) { setTable(data.TableState) } else { setTable(null) };
-				setPlayer(data.PlayerState);
-				break;
-			}
-			case MSG_TYPE_TABLE_STATE:
-			case MSG_TYPE_ILLEGAL_ACTION: {
-				setTable(data.TableState);
-				setPlayer(data.PlayerState);
-				setResult(data.Result);
-				break;
-			}
-			case MSG_TYPE_PLAYER_ACTION:
-			case MSG_TYPE_PLAYER_CONNECTED:
-			case MSG_TYPE_PLAYER_DISCONNECTED: {
-				// TODO show these to the player
-				break;
-			}
-			default: {
-				console.log("Received unrecognised message type", data.Type);
-			}
-		}
-	}
-
-	useEffect(() => {
-		let unmounted = false;
-		let ws: WebSocket;
-		let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
-		let pingTimer: ReturnType<typeof setInterval> | undefined;
-
-		const connect = () => {
-			ws = new WebSocket(`${config.hostUrl}?roomId=${tableId}&playerId=${playerId}`);
-
-			ws.onopen = () => {
-				setError(null);
-				ws.send(JSON.stringify({ Type: MSG_TYPE_HELLO, RoomId: tableId, PlayerId: playerId }));
-				clearInterval(pingTimer);
-				pingTimer = setInterval(() => {
-					ws.send(JSON.stringify({ Type: MSG_TYPE_PING, RoomId: tableId, PlayerId: playerId }));
-				}, PING_INTERVAL_MS);
-			}
-
-			ws.onmessage = processMessage;
-
-			ws.onerror = (e) => {
-				console.log("Error on connection", e);
-				setError("There was a problem with the connection to the server.");
-			}
-
-			ws.onclose = () => {
-				clearInterval(pingTimer);
-				if (unmounted) {
-					return;
-				}
-				setConnected(false);
-				reconnectTimer = setTimeout(connect, RECONNECT_DELAY_MS);
-			}
-			setConn(ws);
-		};
-
-		connect();
-		
-		return () => {
-			unmounted = true;
-			clearTimeout(reconnectTimer);
-			clearInterval(pingTimer);
-			ws.close();
-		}
-	}, [tableId, playerId]);
-
+	const status = (content: ReactNode) => (
+		<div className="m-auto flex max-w-xl flex-col items-center gap-3 px-6 text-center max-sm:py-10">{content}</div>
+	);
 	if (error) {
-		return (
-			<div
-				className="h-120 w-240 m-auto text-center max-sm:h-auto max-sm:w-full max-sm:py-10"
-			>
-				Sorry, there was an error: {error} Retrying...
-			</div>
+		return shell(
+			status(
+				<>
+					<h2 className="font-display text-3xl text-error">Sorry, there was an error:</h2>
+					<p className="font-sans text-on-surface-variant">{error} Retrying...</p>
+				</>
+			)
 		);
 	}
 	if (!connected || !conn) {
-		return (
-			<div
-				className="h-120 w-240 m-auto text-center max-sm:h-auto max-sm:w-full max-sm:py-10"
-			>
-				Please wait, connecting to Pocket2s server...
-			</div>
+		return shell(
+			status(<p className="font-display text-3xl text-on-surface">Please wait, connecting to Pocket2s server...</p>)
 		);
 	}
+	const controlBar = (
+		<ControlBar
+			key={connectionCount}
+			connected={connected}
+			tableId={tableId}
+			table={table}
+			playerId={playerId}
+			player={player}
+			conn={conn}
+		/>
+	);
 	if (!table) {
-		return (
-			<Fragment>
-				<div
-					className="h-120 w-240 m-auto text-center max-sm:h-auto max-sm:w-full max-sm:py-10"
-				>
-					Waiting for other players...
-				</div>
-				<ControlBar
-					key={connectionCount}
-					connected={connected}
-					tableId={tableId}
-					table={table}
-					playerId={playerId}
-					player={player}
-					conn={conn}
-				/>
-			</Fragment>
+		return shell(
+			status(<p className="font-display text-3xl text-on-surface">Waiting for other players...</p>),
+			controlBar
 		);
 	}
 	if (compact) {
 		// Portrait: opponents on top, the board in the middle, you and the controls at the bottom
 		const heroSeat = table.Seats.findIndex((seat) => seat.ID === player?.ID);
-		const opponents = table.Seats.flatMap((_, i) => (i === heroSeat ? [] : [i]));
-		return (
-			<div className="flex min-h-dvh flex-col">
-				<div className="grid grid-cols-2 gap-1 p-1">
+		// Clockwise from the player after the hero; a spectator (heroSeat -1) starts at seat 0
+		const n = table.Seats.length;
+		const opponents = table.Seats.map((_, k) => (heroSeat + 1 + k) % n).filter((i) => i !== heroSeat);
+		return shell(
+			<div className="flex min-h-full flex-col">
+				<div className="flex flex-wrap gap-1 p-1">
 					{opponents.map((i) => (
-						<div key={i} className={SEAT_BOX}>
-							<Player table={table} seat={i} player={player} mode="opponent" />
+						<div key={i} className="min-w-40 flex-1">
+							<Player table={table} seat={i} player={player} mode="opponent" winningCards={winningCards} />
 						</div>
 					))}
 				</div>
-				<div className="flex flex-1 items-center">
-					<div className="w-full bg-[darkgreen] py-3">
-						<div className="deck-container relative mx-auto h-14 w-73">
-							<Deck board={table.Cards ? table.Cards : []} boardXoffset={55} boardYoffset={0} size={50} />
+				<div className="flex flex-1 items-center p-1">
+					<div className="w-full rounded-xl bg-felt-rail p-1">
+						<div className="flex flex-col items-center gap-2 rounded-lg bg-felt py-3">
+							{/* While playing the pot sits above the cards; once there is a result the banner sits below */}
+							{!result && <PotPill pot={table.Pot} result={result} />}
+							<div className="deck-container relative h-16 w-64">
+								<Deck board={table.Cards ? table.Cards : []} winningCards={winningCards} boardXoffset={0} boardYoffset={0} size={64} step={52} hideStack />
+							</div>
+							{result && <PotPill pot={table.Pot} result={result} />}
 						</div>
-						<div>{result ? result : "POT: " + intToDollars(table.Pot)}</div>
 					</div>
 				</div>
 				{heroSeat >= 0 && (
-					<div className={`${SEAT_BOX} m-1`}>
-						<Player table={table} seat={heroSeat} player={player} mode="hero" />
+					<div className="sticky bottom-0 bg-surface p-1">
+						<Player table={table} seat={heroSeat} player={player} mode="hero" winningCards={winningCards} />
 					</div>
 				)}
-				<ControlBar
-					key={connectionCount}
-					connected={connected}
-					tableId={tableId}
-					table={table}
-					playerId={playerId}
-					player={player}
-					conn={conn}
-				/>
-			</div>
+			</div>,
+			controlBar
 		);
 	}
-	// Only seats with a player get a box; the others are left empty
-	const seat = (i: number) => (
-		<td
-			className={
-				table.Seats[i]
-					? "w-60 h-40 " + SEAT_BOX
-					: "w-60 h-40"
-			}
-		>
-			<Player table={table} seat={i} player={player} />
-		</td>
+	// Empty seats show an open seat card. Side seats (3 and 7) stack their contents vertically.
+	const seat = (i: number, side = false) => (
+		<div data-testid={`seat-${i}`} className="h-full min-w-0">
+			{table.Seats[i] ? <Player table={table} seat={i} player={player} mode={side ? "side" : "table"} winningCards={winningCards} /> : <OpenSeat />}
+		</div>
 	);
-	return (
-		<Fragment>
-			<table className="h-120 w-240 m-auto">
-				<tbody>
-					<tr>
-						<td className="w-60 h-40" />
-						{seat(0)}
-						{seat(1)}
-						<td className="w-60 h-40" />
-					</tr>
-					<tr>
-						{seat(2)}
-						<td
-							colSpan={2}
-							className="w-120 h-40 text-center bg-[darkgreen]"
-						>
-							<div
-								className="deck-container relative h-10 w-[93%] m-auto mb-17.5"
-							>
-								<Deck
-									board={
-										table.Cards
-											? table.Cards
-											: []
-									}
-									boardXoffset={80}
-									boardYoffset={30}
-									size={60}
-								/>
-							</div>
-							<div>
-								{result
-									? result
-									: "POT: " + intToDollars(table.Pot)}
-							</div>
-						</td>
-						{seat(3)}
-					</tr>
-					<tr>
-						<td className="w-60 h-40" />
-						{seat(4)}
-						{seat(5)}
-						<td className="w-60 h-40" />
-					</tr>
-				</tbody>
-			</table>
-			<ControlBar
-				key={connectionCount}
-				connected={connected}
-				tableId={tableId}
-				table={table}
-				playerId={playerId}
-				player={player}
-				conn={conn}
-			/>
-		</Fragment>
+	// Eight seats, numbered clockwise from top left so that play moves around the table.
+	// 12 columns, 1200 x 540; the felt fills the middle 8 columns.
+	return shell(
+		<Stage>
+			<div className="grid h-135 w-300 grid-cols-12 grid-rows-[1fr_auto_1fr] gap-4">
+				<div className="col-span-10 col-start-2 row-start-1 grid grid-cols-3 gap-4">
+					{seat(0)}
+					{seat(1)}
+					{seat(2)}
+				</div>
+				<div className="col-span-2 col-start-1 row-start-2">{seat(7, true)}</div>
+				<div className="col-span-8 col-start-3 row-start-2 rounded-full bg-felt-rail p-4">
+					<div className="flex flex-col items-center justify-center gap-6 rounded-full bg-felt py-8">
+						<div className="deck-container relative h-24 w-132">
+							<Deck
+								board={table.Cards ? table.Cards : []}
+								winningCards={winningCards}
+								boardXoffset={104}
+								boardYoffset={0}
+								size={96}
+								step={88}
+							/>
+						</div>
+						<PotPill pot={table.Pot} result={result} />
+					</div>
+				</div>
+				<div className="col-span-2 col-start-11 row-start-2">{seat(3, true)}</div>
+				<div className="col-span-10 col-start-2 row-start-3 grid grid-cols-3 gap-4">
+					{seat(6)}
+					{seat(5)}
+					{seat(4)}
+				</div>
+			</div>
+		</Stage>,
+		controlBar
 	);
 }
 

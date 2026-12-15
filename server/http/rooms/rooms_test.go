@@ -308,13 +308,26 @@ func TestHandleConnectFailures(t *testing.T) {
 
 	t.Run("table full", func(t *testing.T) {
 		r := room.NewRoom("x", testOpts)
-		for i := 0; i <= messaging.MAX_PLAYERS; i++ {
+		for i := 0; i < messaging.MAX_PLAYERS; i++ {
 			id := string(rune('a' + i))
 			r.PlayerMap[id] = &room.Player{Id: id, TablePos: i}
 		}
 		c := &Context{Rooms: withRoom(r)}
 		if rec := serveWS(c, "/room/connect/x/newcomer"); rec.Code != http.StatusLocked {
 			t.Fatalf("status %d want 423", rec.Code)
+		}
+	})
+
+	t.Run("seated player is not locked out of a full table", func(t *testing.T) {
+		r := room.NewRoom("x", testOpts)
+		for i := 0; i < messaging.MAX_PLAYERS; i++ {
+			id := string(rune('a' + i))
+			r.PlayerMap[id] = &room.Player{Id: id, TablePos: i}
+		}
+		c := &Context{Rooms: withRoom(r)}
+		// a plain request gets past the capacity check and fails at the upgrade
+		if rec := serveWS(c, "/room/connect/x/a"); rec.Code == http.StatusLocked {
+			t.Fatal("rejoin was rejected as table full")
 		}
 	})
 
@@ -463,7 +476,7 @@ func TestWebsocketRejoinAfterDrop(t *testing.T) {
 func TestWebsocketTableFull(t *testing.T) {
 	h := newWSHarness(t)
 	r, _ := h.store.GetRoom(context.Background(), "lobby")
-	for i := 0; i <= messaging.MAX_PLAYERS; i++ {
+	for i := 0; i < messaging.MAX_PLAYERS; i++ {
 		id := string(rune('a' + i))
 		r.PlayerMap[id] = &room.Player{Id: id, TablePos: i}
 	}

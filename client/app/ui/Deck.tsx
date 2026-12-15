@@ -44,6 +44,9 @@ interface Props {
   boardXoffset?: number;
   boardYoffset?: number;
   flipOnHover?: boolean;
+  step?: number;
+  hideStack?: boolean;
+  winningCards?: string[];
 }
 
 const DeckContainer = ({
@@ -51,10 +54,27 @@ const DeckContainer = ({
   size = 200,
   flipOnHover = false,
   boardXoffset = 475,
-  boardYoffset = 300
+  boardYoffset = 300,
+  step = size,
+  hideStack = false,
+  winningCards = []
 }: Props) => {
   return (
     <div>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div
+          key={"slot" + i}
+          data-testid="board-slot"
+          className="absolute rounded border border-dashed border-on-secondary-container/40"
+          style={{
+            left: boardXoffset + step * i,
+            top: boardYoffset,
+            width: size * 0.75,
+            height: size,
+            zIndex: 0
+          }}
+        />
+      ))}
       {getInitialDeck().map((card, i) => {
         return (
           <CardContainer
@@ -68,6 +88,9 @@ const DeckContainer = ({
             boardYoffset={boardYoffset} // board y offset relative to stack
             mapXYZ={stack}
             flipOnHover={flipOnHover}
+            step={step}
+            hideStack={hideStack}
+            winningCards={winningCards}
           />
         );
       })}

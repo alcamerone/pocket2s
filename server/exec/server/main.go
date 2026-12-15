@@ -35,7 +35,6 @@ import (
 )
 
 const (
-	MAX_PLAYERS         = 6
 	DEFAULT_BUY_IN      = 2000
 	DEFAULT_BIG_BLIND   = 20
 	DEFAULT_SMALL_BLIND = 10
@@ -57,7 +56,7 @@ func main() {
 	// TODO default room for dev. Remove before prod
 	roomStore.NewRoom(context.Background(), &room.Room{
 		Id:        "pocket2s",
-		PlayerMap: make(map[string]*room.Player, MAX_PLAYERS),
+		PlayerMap: make(map[string]*room.Player, messaging.MAX_PLAYERS),
 		Opts: room.RoomOpts{
 			BuyIn:      DEFAULT_BUY_IN,
 			BigBlind:   DEFAULT_BIG_BLIND,
@@ -101,7 +100,7 @@ func main() {
 				// For prod, destroy it
 				if r.Id == "pocket2s" {
 					r.GameTable = nil
-					r.PlayerMap = make(map[string]*room.Player, MAX_PLAYERS)
+					r.PlayerMap = make(map[string]*room.Player, messaging.MAX_PLAYERS)
 					continue
 				}
 				roomStore.DeleteRoom(context.Background(), r.Id)

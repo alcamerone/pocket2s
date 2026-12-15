@@ -18,9 +18,12 @@
 
 package messaging
 
-import "github.com/alcamerone/joker/table"
+import (
+	"github.com/alcamerone/joker/hand"
+	"github.com/alcamerone/joker/table"
+)
 
-const MAX_PLAYERS = 6
+const MAX_PLAYERS = 8
 
 type MessageType int
 
@@ -52,6 +55,7 @@ type ToPlayerMessage struct {
 	TableState   table.State
 	PlayerState  table.Player
 	PlayerAction PlayerAction
+	WinningCards []hand.Card `json:",omitempty"`
 }
 
 type PlayerAction struct {

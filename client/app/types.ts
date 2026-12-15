@@ -12,6 +12,11 @@ export interface TableState {
 	Cards: string[] | null;
 	Status: number;
 	ActiveIdx: number;
+	DealerIdx: number;
+	SmallBlindIdx: number;
+	BigBlindIdx: number;
 	Pot: number;
 	Owed: number;
+	// Only populated once the hand is done (Status 2); Winners is null before that.
+	Result?: { Winners: { ID: string }[] | null };
 }

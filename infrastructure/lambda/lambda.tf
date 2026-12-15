@@ -69,7 +69,7 @@ resource "aws_s3_object" "http_handler_code" {
 
 resource "aws_lambda_function" "http_handler" {
     function_name = "Pocket2sHttpHandler"
-    role = var.ws_handler_role_arn
+    role = var.http_handler_role_arn
     s3_bucket = aws_s3_object.http_handler_code.bucket
     s3_key = aws_s3_object.http_handler_code.key
     architectures = ["arm64"]

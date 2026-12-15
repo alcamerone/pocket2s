@@ -1,4 +1,52 @@
-/* Tailwind without its Preflight reset: the layout relies on browser default styles. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-cormorant);
+  --font-sans: var(--font-proza);
+  --font-mono: var(--font-source);
+}
+
+@theme {
+  --color-primary: #FFB77A;
+  --color-on-primary: #4C2700;
+  --color-primary-container: #D9822B;
+  --color-on-primary-container: #2E1500;
+  --color-secondary: #9AD4A7;
+  --color-on-secondary: #00391B;
+  --color-secondary-container: #18512F;
+  --color-on-secondary-container: #E3F7E7;
+  --color-tertiary: #67D3FF;
+  --color-on-tertiary: #003546;
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+  --color-background: #1A120D;
+  --color-on-background: #F1DFD6;
+  --color-surface: #1A120D;
+  --color-surface-dim: #140C08;
+  --color-surface-bright: #423731;
+  --color-surface-container-lowest: #140C08;
+  --color-surface-container-low: #231A15;
+  --color-surface-container: #271E18;
+  --color-surface-container-high: #322822;
+  --color-surface-container-highest: #3D332D;
+  --color-on-surface: #F1DFD6;
+  --color-surface-variant: #544437;
+  --color-on-surface-variant: #DAC2B1;
+  --color-outline: #A28D7E;
+  --color-outline-variant: #544437;
+  --color-inverse-surface: #F1DFD6;
+  --color-inverse-on-surface: #392E29;
+  --color-inverse-primary: #8F4E00;
+  --color-felt: #18512F;
+  --color-on-felt: #F1DFD6;
+  --color-felt-rail: #3D2B1F;
+  --color-on-felt-rail: #F1DFD6;
+  --color-card-stock: #F5EFE2;
+  --color-on-card-stock: #1D1814;
+  --color-suit-red: #B8292F;
+  --color-suit-black: #1D1814;
+  --color-shadow: #000000;
+  --color-scrim: #000000;
+}
