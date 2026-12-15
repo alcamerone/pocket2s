@@ -7,6 +7,10 @@ function openGame(room, player) {
 document.getElementById("join-form").addEventListener("submit", (e) => {
 	e.preventDefault();
 	const { room, player } = e.target.elements;
+	const button = e.target.querySelector("button");
+	if (button.disabled) return;
+	button.disabled = true;
+	button.textContent = "Joining room...";
 	openGame(room.value, player.value);
 });
 
@@ -15,7 +19,12 @@ document.getElementById("create-form").addEventListener("submit", async (e) => {
 	const { room, player, buyIn, bigBlind, smallBlind, ante } = e.target.elements;
 	const error = document.getElementById("create-error");
 	const failed = "Sorry, something went wrong creating your room. Please try again.";
+	const button = e.target.querySelector("button");
+	if (button.disabled) return;
 	error.textContent = "";
+	const original = button.innerHTML;
+	button.disabled = true;
+	button.textContent = "Creating room...";
 	try {
 		const resp = await fetch(`${config.apiUrl}/room/create/${room.value}`, {
 			method: "POST",
@@ -36,5 +45,10 @@ document.getElementById("create-form").addEventListener("submit", async (e) => {
 	} catch (err) {
 		console.log("Error creating room:", err);
 		error.textContent = failed;
+	}
+	// Success navigates away, so the button stays disabled; only restore on failure.
+	if (error.textContent) {
+		button.innerHTML = original;
+		button.disabled = false;
 	}
 });

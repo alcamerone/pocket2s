@@ -258,6 +258,12 @@ button {
 		background: var(--primary);
 	}
 
+	&:disabled {
+		background: var(--outline-variant);
+		color: var(--outline);
+		cursor: progress;
+	}
+
 	svg {
 		width: 20px;
 		height: 20px;
